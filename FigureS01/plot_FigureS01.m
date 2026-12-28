@@ -1,0 +1,28 @@
+%% Figure S1: WOD cast locations and precomputed annual/monthly counts
+clear; close all; clc;
+here=fileparts(mfilename('fullpath'));
+load(fullfile(here,'FigureS01_data.mat'));
+assert(exist('m_proj','file')==2,'Requires M_Map.');
+fig=figure('Color','w','Position',[100 100 1500 450]);
+t=tiledlayout(fig,1,3,'TileSpacing','compact','Padding','compact');
+set(fig,'DefaultAxesFontName','Times','DefaultTextFontName','Times');
+ax1=nexttile(t,1);
+m_proj('lambert','long',[-220 -120],'lat',[55 81]);
+m_scatter(cast_lon,cast_lat,10,'.','MarkerEdgeColor',[.35 .35 .35]); hold on;
+[~,hh]=m_contour(grid_lon,grid_lat,bathymetry_m,0:200:1000,'k-');
+hh.LineWidth=.8;hh.ShowText='off';
+m_coast('patch',[.88 .88 .88],'EdgeColor',[.2 .2 .2]);
+m_grid('linestyle','none','tickdir','out','FontSize',14,'FontWeight','normal','fontname','Times');
+m_plot(double(region_lon),double(region_lat),'-','LineWidth',2.5,'Color',[.8 0 .8]);
+text(ax1,.02,.98,'(a)','Units','normalized','FontSize',16,'FontWeight','bold','VerticalAlignment','top');
+ax2=nexttile(t,2);
+histogram(ax2,'BinEdges',double(year_edges(:).'),'BinCounts',double(year_count(:).'),'FaceColor',[.2 .45 .7],'EdgeColor','none','FaceAlpha',.85);
+xlabel(ax2,'Year');grid(ax2,'on');ax2.GridAlpha=.15;ax2.FontSize=14;ax2.Box='on';
+text(ax2,.02,.98,'(b)','Units','normalized','FontSize',16,'FontWeight','bold','VerticalAlignment','top');
+ax3=nexttile(t,3);
+histogram(ax3,'BinEdges',double(month_edges(:).'),'BinCounts',double(month_count(:).'),'FaceColor',[.2 .45 .7],'EdgeColor','none','FaceAlpha',.85);
+set(ax3,'XTick',1:12,'XTickLabel',{'Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'});
+xlabel(ax3,'Month');ylabel(ax3,'Number of casts');grid(ax3,'on');ax3.GridAlpha=.15;ax3.Box='on';ax3.FontSize=14;
+text(ax3,.02,.98,'(c)','Units','normalized','FontSize',16,'FontWeight','bold','VerticalAlignment','top');
+set(fig,'PaperPositionMode','auto');
+print(fig,fullfile(here,'FigureS01.png'),'-dpng','-r220');
